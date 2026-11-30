@@ -42,9 +42,9 @@
     "@sentry/node": "^10.71.0",
     "@simplewebauthn/browser": "14.0.0",
     "@simplewebauthn/server": "14.0.3",
-    "@strapi/plugin-cloud": "5.52.1",
-    "@strapi/plugin-users-permissions": "5.52.1",
-    "@strapi/strapi": "5.52.1",
+    "@strapi/plugin-cloud": "5.64.0",
+    "@strapi/plugin-users-permissions": "5.64.0",
+    "@strapi/strapi": "5.64.0",
     "bcryptjs": "2.4.3",
     "fflate": "^0.8.3",
     "fs-extra": "^10.0.0",
@@ -63,21 +63,30 @@
     "write-excel-file": "4.1.1"
   },
   "devDependencies": {
-    "@types/node": "^20",
+    "@types/node": "^22",
     "@types/pdfkit": "^0.17.6",
     "@types/qrcode": "1.5.6",
     "@types/react": "^18",
     "@types/react-dom": "^18",
     "typescript": "^5",
     "unpdf": "^1.9.1",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.12"
   },
   "engines": {
-    "node": ">=18.0.0 <=22.x.x",
+    "node": ">=22.0.0 <=26.x.x",
     "npm": ">=6.0.0"
   },
   "strapi": {
     "uuid": "9825f50a-0494-4e80-976c-9a53a51b038a",
     "installId": "f90a7b20479d0c0041f58b44194d7f8b305e9778eb81d8fcda3ae18f033cec62"
+  },
+  "overrides": {
+    "vite": "6.4.5",
+    "koa-body": {
+      "zod": "4.6.7"
+    },
+    "ai": {
+      "zod": "4.6.7"
+    }
   }
 }
