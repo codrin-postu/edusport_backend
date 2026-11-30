@@ -88,7 +88,7 @@ const ANUNT_STEPS: TourStep[] = [
 
 const SPORTIV_STEPS: TourStep[] = [
   { anchor: 'sp-adauga', path: SPORTIVI_PATH, where: 'Sportivi', title: 'Adaugă un sportiv', text: 'Adaugă manual un sportiv care nu a venit printr-o înscriere de pe site.', action: 'Apasă Adaugă sportiv.', waitFor: 'click' },
-  { anchor: 'sp-cauta', where: 'Sportivi', title: 'Caută mai întâi', text: 'Scrie numele. Dacă sportivul apare în listă, deschide-i fișa, ca să nu creezi una nouă.', action: 'Scrie un nume.', waitFor: 'change' },
+  { anchor: 'sp-cauta', where: 'Sportivi', title: 'Caută mai întâi', text: 'Scrie numele. Dacă sportivul apare în listă, deschide-i fișa, ca să nu creezi una nouă.', action: 'Scrie un nume.' },
   { anchor: 'sp-nou', where: 'Sportivi', title: 'Sportiv nou', text: 'Dacă nu îl găsești, alege Sportiv nou, sub rezultate.', action: 'Apasă Sportiv nou.', waitFor: 'click' },
   { anchor: 'sp-date', where: 'Sportivi', title: 'Completează datele', text: 'Numele complet și data nașterii sunt obligatorii. Contactul părintelui îl poți adăuga și mai târziu.' },
   { anchor: 'sp-final', where: 'Sportivi', title: 'Salvează fișa', text: 'După salvare se deschide fișa noului sportiv.', action: 'Apasă Adaugă sportiv.', waitFor: 'click', final: true, guide: 'adauga-un-sportiv' },

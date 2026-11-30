@@ -385,6 +385,12 @@ const thursdayDate = (date: string): Occurrence => ({
 const calendarDates = (): Occurrence[] =>
   Array.from({ length: THURSDAYS }, (_, i) => addDays(FIRST_THURSDAY, i * 7)).filter((d) => weekdayIndex(d) === THURSDAY).map(thursdayDate);
 
+/** The Thursday the tour points at: the first of the shown dates that is today or later, else the first future one of the season (null once it is over). */
+export const nextExampleDate = (shown: string[], today: string): string | null => {
+  const upcoming = (dates: string[]): string | null => dates.filter((d) => d >= today).sort()[0] ?? null;
+  return upcoming(shown) ?? upcoming(calendarDates().map((o) => o.date));
+};
+
 const SEDINTA_FIXTURES = (): Fixture[] => [
   { method: 'GET', match: new RegExp(`^/api/club/groups/${EXAMPLE_GROUP_ID}(\\?|$)`), body: groupPageBody() },
   { method: 'GET', match: new RegExp(`^/api/club/groups/${EXAMPLE_GROUP_ID}/program(\\?|$)`), body: programBody() },

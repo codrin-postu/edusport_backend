@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { decide, refusalResponse } from '../guard';
-import { EXAMPLE_REGISTRATION_ID, FIXTURES, isExampleAnunt, isExampleDate, type Fixture } from '../fixtures';
+import { EXAMPLE_REGISTRATION_ID, FIXTURES, isExampleAnunt, isExampleDate, nextExampleDate, type Fixture } from '../fixtures';
 import { CLUB_URLS, openListParams } from '../../inscrieri-panel';
 
 const fixture: Fixture = { method: 'GET', match: /\/content-manager\/collection-types\/api::demo\.demo(\?|$)/, body: { results: [] } };
@@ -299,5 +299,20 @@ describe('editor flow fixtures', () => {
       ['PUT', '/content-manager/collection-types/api::team-member.team-member/ex-membru-1', 'membru'],
     ];
     for (const [method, url, flow] of writes) expect(decide({ method, url }, flow), `${method} ${url}`).toEqual({ kind: 'refuse' });
+  });
+});
+
+describe('the example Thursday the tour points at', () => {
+  const shown = ['2026-12-03', '2026-12-10', '2026-12-17', '2026-12-24', '2026-12-31'];
+  it('is the first shown Thursday that is today or later', () => {
+    expect(nextExampleDate(shown, '2026-12-10')).toBe('2026-12-10');
+    expect(nextExampleDate(shown, '2026-12-11')).toBe('2026-12-17');
+  });
+  it('falls back to the first future Thursday of the season when the month has none', () => {
+    expect(nextExampleDate(['2026-11-05', '2026-11-12'], '2026-11-30')).toBe('2026-12-03');
+    expect(nextExampleDate([], '2026-11-30')).toBe('2026-12-03');
+  });
+  it('is null when the season is over', () => {
+    expect(nextExampleDate([], '2028-01-01')).toBeNull();
   });
 });

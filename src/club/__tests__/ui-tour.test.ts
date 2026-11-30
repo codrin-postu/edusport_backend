@@ -3,6 +3,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { placeCard } from '../onboarding/placement';
 import { rowAnchor, welcomeRole } from '../onboarding/role';
+import { FLOWS } from '../onboarding/flows';
 import { CURSURI_TO } from '../../admin/pages/routes';
 
 const dir = join(__dirname, '../../admin/tour');
@@ -123,7 +124,7 @@ describe('inscriere flow anchors', () => {
     for (const a of ['pl-sportiv', 'pl-suma']) expect(src('bani/PaymentWindow.tsx')).toContain(`data-tour="${a}"`);
     expect(src('bani/PaymentWindow.tsx')).toContain("mode === 'new' ? 'pl-final'");
     for (const a of ['se-alege', 'se-motiv', 'se-anunta', 'se-final']) expect(src('grupe/DatePanel.tsx')).toContain(`data-tour="${a}"`);
-    expect(src('grupe/GroupCalendar.tsx')).toContain("isExampleDate(o.documentId) ? 'se-data'");
+    expect(src('grupe/GroupCalendar.tsx')).toContain("o.date === anchorDate ? 'se-data'");
     expect(readFileSync(join(__dirname, '../../plugins/component-preview/admin/src/calendar/CalendarView.tsx'), 'utf8').match(/anchor=\{chipAnchor\?\.\(o\)\}/g)).toHaveLength(3);
   });
   it('places the parinte and functii anchors, inert outside the example', () => {
@@ -155,6 +156,10 @@ describe('inscriere flow anchors', () => {
     const root = readFileSync(join(dir, 'TourRoot.tsx'), 'utf8');
     expect(root).toContain("closest('[role=\"radio\"]')");
     expect(root).toContain('!picked(e, step.pick)');
+  });
+  it('the search step waits on Următorul, not on typing', () => {
+    const step = FLOWS.find((f) => f.id === 'sportiv')?.steps.find((x) => x.anchor === 'sp-cauta');
+    expect(step?.waitFor).toBeUndefined();
   });
   it('typing in an anchored text field advances a change step', () => {
     expect(readFileSync(join(dir, 'TourRoot.tsx'), 'utf8')).toContain("document.addEventListener('input', onChange, true)");
