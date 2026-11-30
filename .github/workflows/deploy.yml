@@ -15,6 +15,7 @@
 #   VM_USER           - SSH user on the VM with docker access (e.g. `codrin`)
 #   VM_SSH_KEY        - Private SSH key matching an authorized_keys entry on the VM
 #   VM_BACKEND_PATH   - absolute path to the cloned repo on the VM (e.g. /opt/edusport/edusport_backend)
+#   ENV_PRODUCTION    - whole production dotenv file; written to .env.production on the VM at the start of every deploy (job fails if empty)
 
 name: Deploy backend
 
@@ -112,6 +113,56 @@ jobs:
             cd "${{ secrets.VM_BACKEND_PATH }}"
             git fetch --prune
             git reset --hard "origin/${DEPLOY_REF}"
+
+      - name: Check the ENV_PRODUCTION secret
+        env:
+          ENV_PRODUCTION: ${{ secrets.ENV_PRODUCTION }}
+        run: |
+          set -euo pipefail
+          if [ -z "${ENV_PRODUCTION//[[:space:]]/}" ]; then
+            echo "::error::Repository secret ENV_PRODUCTION is empty or not set. Nothing was written to the server."
+            exit 1
+          fi
+          B64="$(printf '%s' "$ENV_PRODUCTION" | base64 | tr -d '\n')"
+          echo "::add-mask::$B64"
+          echo "ENV_B64=$B64" >> "$GITHUB_ENV"
+
+      - name: Write .env.production on the VM
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          envs: ENV_B64
+          script: |
+            set -euo pipefail
+            cd "${{ secrets.VM_BACKEND_PATH }}"
+            umask 077
+            tmp="$(mktemp .env.production.new.XXXXXX)"
+            trap 'rm -f "$tmp"' EXIT
+            printf '%s' "$ENV_B64" | base64 -d > "$tmp"
+            if [ ! -s "$tmp" ]; then
+              echo "Decoded ENV_PRODUCTION is empty; .env.production left untouched."
+              exit 1
+            fi
+            echo "ENV_PRODUCTION: $(wc -l < "$tmp") lines"
+            new_sum="$(sha256sum "$tmp" | cut -d' ' -f1)"
+            old_sum="none"
+            if [ -f .env.production ]; then
+              old_sum="$(sha256sum .env.production | cut -d' ' -f1)"
+            fi
+            if [ "$new_sum" = "$old_sum" ]; then
+              echo ".env.production: unchanged"
+              exit 0
+            fi
+            if [ -f .env.production ]; then
+              cp -p .env.production ".env.production.bak-$(date -u +%Y%m%dT%H%M%SZ)"
+              chown --reference=.env.production "$tmp" 2>/dev/null || true
+            fi
+            chmod 600 "$tmp"
+            mv -f "$tmp" .env.production
+            find . -maxdepth 1 -name '.env.production.bak-*' | sort -r | tail -n +6 | xargs -r rm -f
+            echo ".env.production: changed"
 
   deploy-build:
     name: Deploy · build

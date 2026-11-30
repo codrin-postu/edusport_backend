@@ -443,3 +443,14 @@ duplication of deploy logic.
 - Internal service DNS (docker network): `frontend`, `backend`, `postgres`
 - Backup directory: `/opt/edusport/edusport_backend/backups/`
 - Compose file: `docker-compose.production.yml`
+
+## Production env file from a GitHub secret
+
+`.env.production` on the VM is written by the deploy workflow from the
+repository secret `ENV_PRODUCTION` (the whole dotenv file). Edit the secret,
+then run the deploy; do not edit the file on the VM, the next deploy
+overwrites it. An empty or missing secret fails the deploy before anything
+changes on the server. When the content differs, the previous file is kept as
+`.env.production.bak-<UTC timestamp>` (newest 5 kept) and the new file is
+installed with mode 600. The log shows only the line count and
+changed/unchanged, never values.
