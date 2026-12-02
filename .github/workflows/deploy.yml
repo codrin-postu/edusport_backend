@@ -64,7 +64,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm audit --audit-level=high
+      # Allowlists GHSA-mrhx-c7xc-m3w5 only: koa-session validates just its own static options with zod 3; no fixed zod 3 or koa-session release exists. Remove once upstream fixes.
+      - run: node scripts/audit-gate.js
 
   secret-scan:
     name: Secret scan
