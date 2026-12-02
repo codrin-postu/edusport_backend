@@ -134,7 +134,7 @@ describe('listAdminDevices and disconnectAdminDevice', () => {
     const b = await bind(env, 7, null);
     await issueAdminSession(env.ctx, 7, a.device, true);
     await issueAdminSession(env.ctx, 7, b.device, true);
-    await env.c.store.updateAdminDevice(a.device.id, { twoFactorUntil: '2026-12-01T00:00:00.000Z' });
+    await env.c.store.updateAdminDevice(a.device.id, { twoFactorUntil: '2099-12-01T00:00:00.000Z' });
     return { env, a, b };
   }
 
@@ -142,7 +142,7 @@ describe('listAdminDevices and disconnectAdminDevice', () => {
     const { env, a, b } = await twoDevices();
     const list = await listAdminDevices(env.c.store, 7, a.newKey);
     expect(list.map((d) => [d.id, d.current])).toEqual([[a.device.id, true], [b.device.id, false]]);
-    expect(list[0]).toMatchObject({ label: expect.any(String), twoFactorUntil: '2026-12-01T00:00:00.000Z' });
+    expect(list[0]).toMatchObject({ label: expect.any(String), twoFactorUntil: '2099-12-01T00:00:00.000Z' });
     await env.c.store.updateAdminDevice(b.device.id, { revokedAt: env.clock.t.toISOString() });
     expect((await listAdminDevices(env.c.store, 7, null)).map((d) => d.id)).toEqual([a.device.id]);
   });
@@ -178,7 +178,7 @@ describe('endAdminSessions', () => {
     await issueAdminSession(env.ctx, 7, a.device, true);
     await issueAdminSession(env.ctx, 7, b.device, true);
     await issueAdminSession(env.ctx, 8, other.device, true);
-    const until = '2026-12-01T00:00:00.000Z';
+    const until = '2099-12-01T00:00:00.000Z';
     for (const d of [a.device, b.device, other.device]) await env.c.store.updateAdminDevice(d.id, { twoFactorUntil: until });
     await endAdminSessions(env.ctx, 7, { exceptDevice: a.device.id });
     expect(env.sessions.rows.map((r) => r.userId + ':' + r.deviceId).sort()).toEqual([`7:${a.device.strapiDeviceId}`, `8:${other.device.strapiDeviceId}`].sort());

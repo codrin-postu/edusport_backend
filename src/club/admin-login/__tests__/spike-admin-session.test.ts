@@ -169,14 +169,13 @@ describe('spike 3: rotation', () => {
     expect((await admin.generateAccessToken(issued.token)).error).toBe('invalid_refresh_token');
   });
 
-  it('a second rotation of the old token answers the same child (idempotent), not an error', async () => {
+  it('a second rotation of the old token answers invalid_refresh_token (Strapi 5.64; earlier versions answered the same child)', async () => {
     const { admin } = setup();
     const issued = await admin.generateRefreshToken('7', 'dev-1', { type: 'refresh' });
     const first = await admin.rotateRefreshToken(issued.token);
     const second = await admin.rotateRefreshToken(issued.token);
-    // Observed: Strapi answers the same child again, so two tabs refreshing at once both succeed.
-    expect(second.error).toBeUndefined();
-    expect(second.sessionId).toBe(first.sessionId);
+    expect(first.error).toBeUndefined();
+    expect(second.error).toBe('invalid_refresh_token');
   });
 });
 
@@ -218,11 +217,11 @@ describe('spike 5: refresh cookie options', () => {
     delete (globalThis as { strapi?: unknown }).strapi;
   });
 
-  it('the cookie name is strapi_admin_refresh; Strapi\'s own constants are 2 h / 1 day / 14 d / 30 d', () => {
+  it('the cookie name is strapi_admin_refresh; Strapi\'s own constants are 2 h / 30 d / 14 d / 30 d', () => {
     // Boot spike: the live bootstrap falls back to admin.auth.options.expiresIn ('30d') for the session maximum, so a
     // `session` row got max 30 days unless admin.auth.sessions.maxSessionLifespan is set (idle 2 h and refresh 14 d / 30 d held).
     expect(sessionAuth.DEFAULT_IDLE_SESSION_LIFESPAN).toBe(2 * 60 * 60);
-    expect(sessionAuth.DEFAULT_MAX_SESSION_LIFESPAN).toBe(DAY);
+    expect(sessionAuth.DEFAULT_MAX_SESSION_LIFESPAN).toBe(30 * DAY); // config/admin.ts sets maxSessionLifespan 24 h explicitly
     expect(sessionAuth.DEFAULT_IDLE_REFRESH_TOKEN_LIFESPAN).toBe(14 * DAY);
     expect(sessionAuth.DEFAULT_MAX_REFRESH_TOKEN_LIFESPAN).toBe(30 * DAY);
     expect(sessionAuth.REFRESH_COOKIE_NAME).toBe('strapi_admin_refresh');

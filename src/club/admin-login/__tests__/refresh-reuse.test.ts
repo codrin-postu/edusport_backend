@@ -55,15 +55,16 @@ describe('refreshReuse', () => {
     expect(s.logs.join()).not.toContain(r0.token);
   });
 
-  it('inside the grace window both calls get through (Strapi answers the same child)', async () => {
+  it('inside the grace window a second rotation gets invalid_refresh_token from Strapi and is not treated as reuse', async () => {
     const s = await scene();
     const r0 = await s.login(s.bound.device.strapiDeviceId);
     await s.env.admin().rotateRefreshToken(r0.token);
     expect(await refreshReuse(s.deps, r0.token)).toBe(false);
     const a = await s.env.admin().rotateRefreshToken(r0.token);
     const b = await s.env.admin().rotateRefreshToken(r0.token);
-    expect(a.error).toBeUndefined();
-    expect(b.sessionId).toBe(a.sessionId);
+    // Strapi 5.64: an already-rotated token is no longer answered with the same child.
+    expect(a.error).toBe('invalid_refresh_token');
+    expect(b.error).toBe('invalid_refresh_token');
     expect(await refreshReuse(s.deps, r0.token)).toBe(false);
     expect(s.env.sessions.rows).toHaveLength(2);
     expect((await s.env.c.store.adminDevices(7))[0].revokedAt).toBeNull();
